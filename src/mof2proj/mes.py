@@ -35,7 +35,7 @@ class Mapper:
         """
         return np.sum(
             [
-                self.data.nodes[self.data.nodesMap[k, i].astype(int), 0]
+                self.data.nodes[self.data.nodesMap[k, i], 0]
                 * Mapper.gi(i=i, ksi=ksi)
                 for i in range(4)
             ]
@@ -47,7 +47,7 @@ class Mapper:
         """
         return np.sum(
             [
-                self.data.nodes[self.data.nodesMap[k, i].astype(int), 1]
+                self.data.nodes[self.data.nodesMap[k, i], 1]
                 * Mapper.gi(i=i, ksi=ksi)
                 for i in range(4)
             ]
@@ -191,29 +191,28 @@ class Mapper:
             for i1 in range(9):
                 for i2 in range(9):
                     result[
-                        self.data.nodesMap[i, i1].astype(int),
-                        self.data.nodesMap[i, i2].astype(int),
+                        self.data.nodesMap[i, i1],
+                        self.data.nodesMap[i, i2],
                     ] += self.tij(i=i1, j=i2)
 
         return result
+
     def T_with_BC(self):
         T = self.T().copy()
-        boundary = np.where(self.data.nodesEdge!=0)
+        boundary = np.where(self.data.nodesEdge != 0)
         T[boundary, :] = 0
         T[boundary, boundary] = 1
         return T
 
     def solve(self, *, vmax):
         p = self.data.V(vmax=vmax)
-        p[p==None] = 0 * self.data.si.V
-        p = p.astype(float)
+        p[np.isnan(p)] = 0 * self.data.si.V
+        #p = p.astype(float)
         T = self.T_with_BC()
-        d = np.linalg.solve(T, p)
+        d = np.linalg.solve(T, p.magnitude) * p.units # T is dimensionless
         return d
 
-    def plot_cross_sections(self, a):
-        data = self.data
-        d = self.solve(vmax=100*self.data.si.mV)
-
-        x = data.nodes[:, 0]
-        y = data.nodes[:, 1]
+    def phi(self, *, d, m, ksi):
+        return ([d[self.data.nodesMap[m, i]]*self.h(i=i, ksi1=ksi[0], ksi2=ksi[1]) for i in range(9)])
+    def phiXY(self, *, d, x, y):
+        pass

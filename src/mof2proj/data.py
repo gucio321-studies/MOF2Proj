@@ -23,7 +23,7 @@ class Data:
 
         nodesMap = pandas.read_csv(nodesMapFilePath, sep="\\s\\s+", engine="python")
         ni = 9  # TODO: this is hardcoded but probably should not be
-        self.nodesMap = np.zeros((int(len(nodesMap['nr elementu "m"']) / ni), ni))
+        self.nodesMap = np.zeros((int(len(nodesMap['nr elementu "m"']) / ni), ni), dtype=int)
         self.nodesMap[
             nodesMap['nr elementu "m"'].astype(int) - 1,
             nodesMap['lokalny nr węzła "i"'].astype(int) - 1,
