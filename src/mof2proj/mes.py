@@ -215,40 +215,82 @@ class Mapper:
             d[self.data.nodesMap[m, i]] * self.h(i=i, ksi1=ksi[0], ksi2=ksi[1])
             for i in range(9)
         ]
+
         return sum(result)
 
     def phiXY(self, *, d, x, y):
         a = self.data.a
+        a_mag = a.to(a.units).magnitude
+        half = a_mag / 2
+
         nodes = self.data.nodes.to(a.units).magnitude
 
-        ix = np.floor((x / a).to("").magnitude).astype(int)
-        iy = np.floor((y / a).to("").magnitude).astype(int)
+        # Convert coordinates to numerical values
+        x_mag = x.to(a.units).magnitude
+        y_mag = y.to(a.units).magnitude
 
-        x_grid = ix * a.to(a.units).magnitude
-        y_grid = iy * a.to(a.units).magnitude
+        x_mag, y_mag = np.broadcast_arrays(x_mag, y_mag)
+        x_mag = x_mag.ravel()
+        y_mag = y_mag.ravel()
 
-        nlg = np.where(
-            (nodes[:, 0, None] == (x_grid + a.to(a.units).magnitude/2)) &
-            (nodes[:, 1, None] == (y_grid + a.to(a.units).magnitude/2))
-        )[0]
-        print(x_grid, y_grid)
-        if len(nlg) == 0:
-            nlg = np.where(
-                (nodes[:, 0, None] == (x_grid - a.to(a.units).magnitude/2)) &
-                (nodes[:, 1, None] == (y_grid + a.to(a.units).magnitude/2))
-            )[0]
+        # Lower-left grid coordinates
+        x_grid = np.floor(x_mag / a_mag) * a_mag
+        y_grid = np.floor(y_mag / a_mag) * a_mag
 
-        m = np.where(
-            (self.data.nodesMap == nlg)
-        )[0]
-
-        print(nlg,m)
-
-        ksi = [
-            (x.to(a.units).magnitude-(x_grid+a.to(a.units).magnitude/2)) / (a.to(a.units).magnitude/2),
-            (y.to(a.units).magnitude-(y_grid+a.to(a.units).magnitude/2)) / (a.to(a.units).magnitude/2)
+        # Four possible element centers
+        candidates = [
+            (x_grid + half, y_grid + half),
+            (x_grid - half, y_grid + half),
+            (x_grid + half, y_grid - half),
+            (x_grid - half, y_grid - half),
         ]
-        print(ksi)
 
-        return 0
-        #return self.phi(d=d, m=m, ksi=ksi)
+        n_points = len(x_mag)
+
+        nlg = np.full(n_points, -1, dtype=int)
+        center_x = np.full(n_points, np.nan)
+        center_y = np.full(n_points, np.nan)
+
+        # Floating-point comparison tolerance
+        tol = 1e-8 * a_mag
+
+        for cx, cy in candidates:
+            matches = (
+                np.isclose(nodes[:, 0, None], cx[None, :],
+                           rtol=0, atol=tol) &
+                np.isclose(nodes[:, 1, None], cy[None, :],
+                           rtol=0, atol=tol)
+            )
+
+            found = matches.any(axis=0) & (nlg == -1)
+
+            nlg[found] = matches.argmax(axis=0)[found]
+            center_x[found] = cx[found]
+            center_y[found] = cy[found]
+
+        if np.any(nlg == -1):
+            raise ValueError(
+                f"Could not find element centers for points "
+                f"{np.where(nlg == -1)[0]}"
+            )
+
+        # Find elements containing the central nodes
+        nodesMap = self.data.nodesMap
+
+        element_matches = [
+            np.flatnonzero(np.any(nodesMap == node, axis=1))
+            for node in nlg
+        ]
+
+        if any(len(matches) != 1 for matches in element_matches):
+            raise ValueError("Central nodes do not uniquely identify elements")
+
+        m = np.array([matches[0] for matches in element_matches])
+
+        # Local coordinates relative to the actual element centers
+        ksi = [
+            (x_mag - center_x) / half,
+            (y_mag - center_y) / half
+        ]
+
+        return self.phi(d=d, m=m, ksi=ksi)

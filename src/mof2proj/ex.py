@@ -1,4 +1,5 @@
 from matplotlib import pyplot as plt
+import numpy as np
 from . import data, mes
 
 class Task():
@@ -7,6 +8,7 @@ class Task():
         self.mapper = mes.Mapper(data=self.data)
 
     def __call__(self):
+        self.task6()
         self.task7()
 
     def task1(self):
@@ -30,7 +32,14 @@ class Task():
         plt.imshow(T)
         plt.show()
     def task6(self):
-        plt.scatter(self.data.nodes[:,0], self.data.nodes[:,1], c=self.mapper.solve())
+        plt.scatter(self.data.nodes[:,0], self.data.nodes[:,1], c=self.mapper.solve(vmax=100*self.data.si.mV))
         plt.show()
     def task7(self):
-        self.mapper.plot_cross_sections(.45)
+        d = self.mapper.solve(vmax=100*self.data.si.mV)
+
+        x = np.linspace(-100, 100) * self.data.si.nm
+
+        plt.plot(x, [ self.mapper.phiXY(d=d, x=xx, y=-50*self.data.si.nm+self.data.a)  for xx in x], label="odległość a" )
+        plt.plot(x, [ self.mapper.phiXY(d=d, x=xx, y=-50*self.data.si.nm+2*self.data.a)  for xx in x], label="odległość 2a")
+        plt.legend()
+        plt.show()

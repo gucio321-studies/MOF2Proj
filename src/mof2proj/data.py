@@ -8,6 +8,7 @@ class Data:
         self, *, nodesPosFilePath="data/11.dat", nodesMapFilePath="data/19.dat"
     ):
         self.si = pint.UnitRegistry()
+        self.si.setup_matplotlib()
         self.a = 12.5 * self.si.nm
         nodesPos = pandas.read_csv(nodesPosFilePath, sep="\\s\\s+", engine="python")
         nodesPos = nodesPos.sort_values(by="nr")  # make sure nodes are sorted
