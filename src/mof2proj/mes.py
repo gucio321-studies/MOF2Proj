@@ -35,8 +35,7 @@ class Mapper:
         """
         return np.sum(
             [
-                self.data.nodes[self.data.nodesMap[k, i], 0]
-                * Mapper.gi(i=i, ksi=ksi)
+                self.data.nodes[self.data.nodesMap[k, i], 0] * Mapper.gi(i=i, ksi=ksi)
                 for i in range(4)
             ]
         )
@@ -47,8 +46,7 @@ class Mapper:
         """
         return np.sum(
             [
-                self.data.nodes[self.data.nodesMap[k, i], 1]
-                * Mapper.gi(i=i, ksi=ksi)
+                self.data.nodes[self.data.nodesMap[k, i], 1] * Mapper.gi(i=i, ksi=ksi)
                 for i in range(4)
             ]
         )
@@ -207,12 +205,50 @@ class Mapper:
     def solve(self, *, vmax):
         p = self.data.V(vmax=vmax)
         p[np.isnan(p)] = 0 * self.data.si.V
-        #p = p.astype(float)
+        # p = p.astype(float)
         T = self.T_with_BC()
-        d = np.linalg.solve(T, p.magnitude) * p.units # T is dimensionless
+        d = np.linalg.solve(T, p.magnitude) * p.units  # T is dimensionless
         return d
 
     def phi(self, *, d, m, ksi):
-        return ([d[self.data.nodesMap[m, i]]*self.h(i=i, ksi1=ksi[0], ksi2=ksi[1]) for i in range(9)])
+        result = [
+            d[self.data.nodesMap[m, i]] * self.h(i=i, ksi1=ksi[0], ksi2=ksi[1])
+            for i in range(9)
+        ]
+        return sum(result)
+
     def phiXY(self, *, d, x, y):
-        pass
+        a = self.data.a
+        nodes = self.data.nodes.to(a.units).magnitude
+
+        ix = np.floor((x / a).to("").magnitude).astype(int)
+        iy = np.floor((y / a).to("").magnitude).astype(int)
+
+        x_grid = ix * a.to(a.units).magnitude
+        y_grid = iy * a.to(a.units).magnitude
+
+        nlg = np.where(
+            (nodes[:, 0, None] == (x_grid + a.to(a.units).magnitude/2)) &
+            (nodes[:, 1, None] == (y_grid + a.to(a.units).magnitude/2))
+        )[0]
+        print(x_grid, y_grid)
+        if len(nlg) == 0:
+            nlg = np.where(
+                (nodes[:, 0, None] == (x_grid - a.to(a.units).magnitude/2)) &
+                (nodes[:, 1, None] == (y_grid + a.to(a.units).magnitude/2))
+            )[0]
+
+        m = np.where(
+            (self.data.nodesMap == nlg)
+        )[0]
+
+        print(nlg,m)
+
+        ksi = [
+            (x.to(a.units).magnitude-(x_grid+a.to(a.units).magnitude/2)) / (a.to(a.units).magnitude/2),
+            (y.to(a.units).magnitude-(y_grid+a.to(a.units).magnitude/2)) / (a.to(a.units).magnitude/2)
+        ]
+        print(ksi)
+
+        return 0
+        #return self.phi(d=d, m=m, ksi=ksi)
