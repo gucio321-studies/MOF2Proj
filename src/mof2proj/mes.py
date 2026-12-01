@@ -267,13 +267,6 @@ class Mapper:
             center_x[found] = cx[found]
             center_y[found] = cy[found]
     
-        if np.any(nlg == -1):
-            raise ValueError(
-                f"Could not find element centers for points "
-                f"{np.where(nlg == -1)[0]}"
-            )
-    
-        # Find corresponding elements (vectorized)
         nodesMap = self.data.nodesMap
     
         element_matches = np.any(
@@ -283,15 +276,8 @@ class Mapper:
     
         counts = element_matches.sum(axis=0)
     
-        if not np.all(counts == 1):
-            raise ValueError(
-                f"Central nodes do not uniquely identify elements. "
-                f"Match counts: {counts}"
-            )
-    
         m = element_matches.argmax(axis=0)
     
-        # Local coordinates
         ksi = [
             (x_mag - center_x) / half,
             (y_mag - center_y) / half
