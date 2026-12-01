@@ -39,7 +39,7 @@ class Task():
 
         x = np.linspace(-100, 100) * self.data.si.nm
 
-        plt.plot(x, [ self.mapper.phiXY(d=d, x=xx, y=-50*self.data.si.nm+self.data.a)  for xx in x], label="odległość a" )
-        plt.plot(x, [ self.mapper.phiXY(d=d, x=xx, y=-50*self.data.si.nm+2*self.data.a)  for xx in x], label="odległość 2a")
+        plt.plot(x, self.mapper.phiXY(d=d, x=x, y=-50*self.data.si.nm+self.data.a), label="odległość a" )
+        plt.plot(x, self.mapper.phiXY(d=d, x=x, y=-50*self.data.si.nm+2*self.data.a), label="odległość 2a")
         plt.legend()
         plt.show()

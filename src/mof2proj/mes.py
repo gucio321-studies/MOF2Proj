@@ -209,51 +209,50 @@ class Mapper:
         T = self.T_with_BC()
         d = np.linalg.solve(T, p.magnitude) * p.units  # T is dimensionless
         return d
-
     def phi(self, *, d, m, ksi):
-        result = [
-            d[self.data.nodesMap[m, i]] * self.h(i=i, ksi1=ksi[0], ksi2=ksi[1])
+        nodes = self.data.nodesMap[m, :]  # (n_points, 9)
+    
+        values = d[nodes]                 # (n_points, 9)
+    
+        shape = np.stack([
+            self.h(i=i, ksi1=ksi[0], ksi2=ksi[1])
             for i in range(9)
-        ]
-
-        return sum(result)
-
+        ], axis=-1)                       # (n_points, 9)
+    
+        return np.sum(values * shape, axis=-1)
     def phiXY(self, *, d, x, y):
         a = self.data.a
         a_mag = a.to(a.units).magnitude
         half = a_mag / 2
-
+    
         nodes = self.data.nodes.to(a.units).magnitude
-
-        # Convert coordinates to numerical values
+    
         x_mag = x.to(a.units).magnitude
         y_mag = y.to(a.units).magnitude
-
+    
         x_mag, y_mag = np.broadcast_arrays(x_mag, y_mag)
         x_mag = x_mag.ravel()
         y_mag = y_mag.ravel()
-
-        # Lower-left grid coordinates
+    
         x_grid = np.floor(x_mag / a_mag) * a_mag
         y_grid = np.floor(y_mag / a_mag) * a_mag
-
-        # Four possible element centers
+    
         candidates = [
             (x_grid + half, y_grid + half),
             (x_grid - half, y_grid + half),
             (x_grid + half, y_grid - half),
             (x_grid - half, y_grid - half),
         ]
-
+    
         n_points = len(x_mag)
-
+    
         nlg = np.full(n_points, -1, dtype=int)
         center_x = np.full(n_points, np.nan)
         center_y = np.full(n_points, np.nan)
-
-        # Floating-point comparison tolerance
+    
         tol = 1e-8 * a_mag
-
+    
+        # Find central nodes
         for cx, cy in candidates:
             matches = (
                 np.isclose(nodes[:, 0, None], cx[None, :],
@@ -261,36 +260,41 @@ class Mapper:
                 np.isclose(nodes[:, 1, None], cy[None, :],
                            rtol=0, atol=tol)
             )
-
+    
             found = matches.any(axis=0) & (nlg == -1)
-
+    
             nlg[found] = matches.argmax(axis=0)[found]
             center_x[found] = cx[found]
             center_y[found] = cy[found]
-
+    
         if np.any(nlg == -1):
             raise ValueError(
                 f"Could not find element centers for points "
                 f"{np.where(nlg == -1)[0]}"
             )
-
-        # Find elements containing the central nodes
+    
+        # Find corresponding elements (vectorized)
         nodesMap = self.data.nodesMap
-
-        element_matches = [
-            np.flatnonzero(np.any(nodesMap == node, axis=1))
-            for node in nlg
-        ]
-
-        if any(len(matches) != 1 for matches in element_matches):
-            raise ValueError("Central nodes do not uniquely identify elements")
-
-        m = np.array([matches[0] for matches in element_matches])
-
-        # Local coordinates relative to the actual element centers
+    
+        element_matches = np.any(
+            nodesMap[:, :, None] == nlg[None, None, :],
+            axis=1
+        )
+    
+        counts = element_matches.sum(axis=0)
+    
+        if not np.all(counts == 1):
+            raise ValueError(
+                f"Central nodes do not uniquely identify elements. "
+                f"Match counts: {counts}"
+            )
+    
+        m = element_matches.argmax(axis=0)
+    
+        # Local coordinates
         ksi = [
             (x_mag - center_x) / half,
             (y_mag - center_y) / half
         ]
-
+    
         return self.phi(d=d, m=m, ksi=ksi)
