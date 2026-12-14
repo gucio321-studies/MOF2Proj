@@ -9,7 +9,7 @@ class Task():
         self.schrodinger = schrodinger.Schrodinger(mes=self.mapper, data=self.data, a=self.data.a)
 
     def __call__(self):
-        self.task8()
+        self.task10()
 
     def task1(self):
         plt.plot(self.data.nodes[:,0], self.data.nodes[:,1], marker='o', linestyle='')
@@ -53,11 +53,23 @@ class Task():
         plt.grid()
         plt.show()
     def task8(self):
-        print(self.schrodinger.s(0,0))
-        plt.imshow(self.schrodinger.s(0,0))
+        print(self.schrodinger.s())
+        plt.imshow(self.schrodinger.s())
         plt.show()
         plt.imshow(self.schrodinger.k())
         plt.show()
         print(self.schrodinger.u(10))
         plt.imshow(self.schrodinger.u(10))
+        plt.show()
+    def task9(self):
+        S, H = self.schrodinger.SH()
+        plt.imshow(S)
+        plt.show()
+        plt.imshow(H)
+        plt.show()
+    def task10(self):
+        S, H = self.schrodinger.SH_bc()
+        plt.imshow(S)
+        plt.show()
+        plt.imshow(H)
         plt.show()

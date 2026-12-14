@@ -55,9 +55,22 @@ class Schrodinger:
         k = self.k()
         for n in range(self.data.M):
             v = self.u(k=n, d=d)
-            print(n)
             for i in range(9):
                 for j in range(9):
                     S[self.data.nodesMap[n, i], self.data.nodesMap[n, j]] += s[i,j]
                     H[self.data.nodesMap[n, i], self.data.nodesMap[n, j]] += k[i,j] * self.data.si.V + v[i,j]
+        return (S, H)
+    def SH_bc(self):
+        S, H = self.SH()
+        edge = self.data.nodesEdge != 0
+        S[edge, :] = 0
+        S[:, edge] = 0
+        S[edge, edge] = 1
+
+        H[edge, :] = 0 * self.data.si.V
+        H[:, edge] = 0 * self.data.si.V
+        H[edge, edge] = -1410 * self.data.si.V
+
+        print(edge)
+
         return (S, H)
