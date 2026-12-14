@@ -12,7 +12,7 @@ class Schrodinger:
         self.m = mass / const.m_e
         self.a = a.to(self.data.si.meter) / (self.A0 * self.data.si.meter)
 
-    def s(self, i, j):
+    def s(self):
         points, weights = np.polynomial.legendre.leggauss(4)
         ksi1, ksi2 = np.meshgrid(points, points, indexing="ij")
         W = np.outer(weights, weights)
@@ -25,9 +25,7 @@ class Schrodinger:
     def k(self):
         t = self.mes.t()
         return t / (2 * self.m)
-    def u(self, k): 
-        d = self.mes.solve(vmax=self.V)
-
+    def u(self, *, k, d): 
         # 4x4 Gauss points & weights (matching mes.p / mes.w ordering)
         points  = np.array([self.mes.p(i) for i in range(4)])
         weights = np.array([self.mes.w(i) for i in range(4)])
@@ -49,3 +47,17 @@ class Schrodinger:
 
         return (self.a.magnitude**2 / 4) * u * self.data.si.V     # (9,9) Quantity in V
 
+    def SH(self):
+        d = self.mes.solve(vmax=self.V)
+        H = np.zeros((self.data.N, self.data.N)) * self.data.si.V
+        S = np.zeros((self.data.N, self.data.N))
+        s = self.s()
+        k = self.k()
+        for n in range(self.data.M):
+            v = self.u(k=n, d=d)
+            print(n)
+            for i in range(9):
+                for j in range(9):
+                    S[self.data.nodesMap[n, i], self.data.nodesMap[n, j]] += s[i,j]
+                    H[self.data.nodesMap[n, i], self.data.nodesMap[n, j]] += k[i,j] * self.data.si.V + v[i,j]
+        return (S, H)
