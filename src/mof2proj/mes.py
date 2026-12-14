@@ -30,26 +30,18 @@ class Mapper:
         )
 
     def x(self, *, k, ksi):
-        """
-        k is a TRANSLATED node number
-        """
-        return np.sum(
-            [
-                self.data.nodes[self.data.nodesMap[k, i], 0].to(self.data.si.meter).magnitude * Mapper.gi(i=i, ksi=ksi)
-                for i in range(4)
-            ]
-        )*self.data.si.meter
+        return sum(
+            self.data.nodes[self.data.nodesMap[k, i], 0].to(self.data.si.meter).magnitude
+            * Mapper.gi(i=i, ksi=ksi)
+            for i in range(4)
+        ) * self.data.si.meter
 
     def y(self, *, k, ksi):
-        """
-        k is a TRANSLATED node number
-        """
-        return np.sum(
-            [
-                self.data.nodes[self.data.nodesMap[k, i], 1].to(self.data.si.meter).magnitude * Mapper.gi(i=i, ksi=ksi)
-                for i in range(4)
-            ]
-        )*self.data.si.meter
+        return sum(
+            self.data.nodes[self.data.nodesMap[k, i], 1].to(self.data.si.meter).magnitude
+            * Mapper.gi(i=i, ksi=ksi)
+            for i in range(4)
+        ) * self.data.si.meter
 
     @staticmethod
     def gi(*, i, ksi):

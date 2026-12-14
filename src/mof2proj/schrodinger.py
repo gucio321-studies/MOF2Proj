@@ -25,33 +25,27 @@ class Schrodinger:
     def k(self):
         t = self.mes.t()
         return t / (2 * self.m)
-
-    def __u(self, k, i, j):
-        u = 0
+    def u(self, k): 
         d = self.mes.solve(vmax=self.V)
-        for l in range(4):
-            pl = self.mes.p(l)
-            for n in range(4):
-                pn = self.mes.p(n)
-                p = (pl, pn)
-                u += (
-                    self.mes.phiXY(
-                        d=d,
-                        x=self.mes.x(k=k, ksi=p),
-                        y=self.mes.y(k=k, ksi=p),
-                    )
-                    * self.mes.w(l)
-                    * self.mes.w(n)
-                    *self.mes.h(i, pl, pn)
-                    *self.mes.h(j, pl, pn)
-                )
 
-        return self.a**2 / 4 * u
-    def u(self, k):
-        u = np.zeros((9,9)) * self.data.si.V
-        for i in range(9):
-            for j in range(9):
-                print(i,j)
-                u[i,j] = self.__u(k=k, i=i, j=j)[0]
+        # 4x4 Gauss points & weights (matching mes.p / mes.w ordering)
+        points  = np.array([self.mes.p(i) for i in range(4)])
+        weights = np.array([self.mes.w(i) for i in range(4)])
+        ksi1, ksi2 = np.meshgrid(points, points, indexing="ij")   # (4,4)
 
-        return u
+        # x, y at all 16 Gauss points in one shot
+        x_all = self.mes.x(k=k, ksi=(ksi1, ksi2))                 # (4,4) Quantity
+        y_all = self.mes.y(k=k, ksi=(ksi1, ksi2))                 # (4,4) Quantity
+
+        # phi at all 16 points in one shot (phiXY broadcasts/ravels internally)
+        phi = self.mes.phiXY(d=d, x=x_all, y=y_all).magnitude.reshape(4, 4)
+
+        # shape functions at all 16 points: h() is already vectorized
+        H = np.stack([self.mes.h(i, ksi1, ksi2) for i in range(9)], axis=-1)  # (4,4,9)
+
+        W = np.outer(weights, weights)                            # (4,4)
+
+        u = np.einsum("ln,ln,lni,lnj->ij", phi, W, H, H)          # (9,9)
+
+        return (self.a.magnitude**2 / 4) * u * self.data.si.V     # (9,9) Quantity in V
+
