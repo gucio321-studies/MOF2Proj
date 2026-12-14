@@ -1,15 +1,15 @@
 from matplotlib import pyplot as plt
 import numpy as np
-from . import data, mes
+from . import data, mes, schrodinger
 
 class Task():
     def __init__(self):
         self.data = data.Data()
         self.mapper = mes.Mapper(data=self.data)
+        self.schrodinger = schrodinger.Schrodinger(mes=self.mapper, data=self.data, a=self.data.a)
 
     def __call__(self):
-        self.task6()
-        self.task7()
+        self.task8()
 
     def task1(self):
         plt.plot(self.data.nodes[:,0], self.data.nodes[:,1], marker='o', linestyle='')
@@ -42,4 +42,22 @@ class Task():
         plt.plot(x, self.mapper.phiXY(d=d, x=x, y=-50*self.data.si.nm+self.data.a), label="odległość a" )
         plt.plot(x, self.mapper.phiXY(d=d, x=x, y=-50*self.data.si.nm+2*self.data.a), label="odległość 2a")
         plt.legend()
+        plt.show()
+
+        y = (np.linspace(-50, 50, 200)) * self.data.si.nm
+        plt.plot(y, self.mapper.phiXY(d=d, x=0.*self.data.si.nm, y=y), label="x w środku")
+        plt.plot(y, self.mapper.phiXY(d=d, x=9.*self.data.si.nm, y=y), label="x=9nm")
+        plt.plot(y, self.mapper.phiXY(d=d, x=50.*self.data.si.nm, y=y), label="x=50nm")
+        plt.plot(y, self.mapper.phiXY(d=d, x=90.*self.data.si.nm, y=y), label="x=90nm")
+        plt.legend()
+        plt.grid()
+        plt.show()
+    def task8(self):
+        print(self.schrodinger.s(0,0))
+        plt.imshow(self.schrodinger.s(0,0))
+        plt.show()
+        plt.imshow(self.schrodinger.k())
+        plt.show()
+        print(self.schrodinger.u(10, 0, 0))
+        plt.imshow(self.schrodinger.u(10, 0, 0))
         plt.show()
