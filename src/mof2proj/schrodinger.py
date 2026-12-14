@@ -26,8 +26,8 @@ class Schrodinger:
         t = self.mes.t()
         return t / (2 * self.m)
 
-    def u(self, k, i, j):
-        u = np.zeros((9, 9))
+    def __u(self, k, i, j):
+        u = 0
         d = self.mes.solve(vmax=self.V)
         for l in range(4):
             pl = self.mes.p(l)
@@ -47,3 +47,11 @@ class Schrodinger:
                 )
 
         return self.a**2 / 4 * u
+    def u(self, k):
+        u = np.zeros((9,9)) * self.data.si.V
+        for i in range(9):
+            for j in range(9):
+                print(i,j)
+                u[i,j] = self.__u(k=k, i=i, j=j)[0]
+
+        return u

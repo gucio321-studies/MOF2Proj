@@ -58,6 +58,6 @@ class Task():
         plt.show()
         plt.imshow(self.schrodinger.k())
         plt.show()
-        print(self.schrodinger.u(10, 0, 0))
-        plt.imshow(self.schrodinger.u(10, 0, 0))
+        print(self.schrodinger.u(10))
+        plt.imshow(self.schrodinger.u(10))
         plt.show()
