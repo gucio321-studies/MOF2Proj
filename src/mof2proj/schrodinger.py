@@ -1,10 +1,11 @@
 from scipy import constants as const
 from . import mes
 import numpy as np
+from scipy.linalg import eigh
 
 
 class Schrodinger:
-    def __init__(self, *, data, mes: mes.Mapper, a, V=.1, mass=0.67 * const.m_e):
+    def __init__(self, *, data, mes: mes.Mapper, a, V=.1, mass=.067 * const.m_e):
         self.A0 = const.physical_constants["Bohr radius"][0]
         self.mes = mes
         self.data = data
@@ -71,6 +72,11 @@ class Schrodinger:
         H[:, edge] = 0 * self.data.si.V
         H[edge, edge] = -1410 * self.data.si.V
 
-        print(edge)
-
         return (S, H)
+    def solve(self):
+        S, H = self.SH_bc()
+        mask = E > 0
+        E, c = eigh(H, S)
+        E = E[mask]
+        c = c[mask]
+        return (E, c)
