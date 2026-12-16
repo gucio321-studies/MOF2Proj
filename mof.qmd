@@ -155,4 +155,4 @@ t.task11()
 t.task12()
 ```
 
-
+Kod źródłowy projektu <https://github.com/gucio321-studies/mof2proj>

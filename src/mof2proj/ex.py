@@ -99,7 +99,7 @@ class Task():
                     y.append(self.mapper.y(k=n,ksi=ksi))
         #psi = self.mapper.phiXY(d=c[0], x=x_all, y=y_all).reshape(len(x), len(y))
 
-        plt.colorbar(plt.scatter(x,y, c=psi)
+        plt.colorbar(plt.scatter(x,y, c=psi*magic_number), legend="$\Phi$ [eV]")
         plt.show()
         #fig = plt.figure()
         #ax = fig.add_subplot(111, projection='3d')
