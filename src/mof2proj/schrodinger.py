@@ -75,8 +75,10 @@ class Schrodinger:
         return (S, H)
     def solve(self):
         S, H = self.SH_bc()
-        mask = E > 0
         E, c = eigh(H, S)
+        c = c.T
+
+        mask = E > 0
         E = E[mask]
         c = c[mask]
         return (E, c)

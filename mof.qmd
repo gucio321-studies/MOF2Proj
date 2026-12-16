@@ -1,0 +1,158 @@
+---
+title: MOF2Proj
+faculty: Fizyki i Informatyki Stosowanej
+groupN: "-" 
+# Numer zespołu [jeżeli dotyczy]
+teamN: "-" 
+subject: "Metody Obliczeniowe Fizyki 2"
+topic: "Metoda Elementów Skończonych"
+labN: "proj"
+lang: 'pl'
+number-sections: true
+format:
+  report-template-pdf: default
+author: Maciej Szeptuch
+date: last-modified
+execute: # let python kernel stay alive for 30 minutes
+    daemon: 0
+---
+
+
+```{python}
+#| echo: false
+from mof2proj.ex import Task
+t = Task()
+```
+
+# Geometria układu i rozkład potencjału
+
+```{python}
+#| echo: false
+#| fig-cap: Rozkład elementów MES w przestrzeni x, y
+t.task1()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Rozkład potencjału na elementach.
+t.task2()
+```
+
+# Rozwiązanie równania Laplace'a
+
+```{python}
+#| fig-cap: Postać lokalnej macierzy Laplasjanu
+#| echo: false
+t.task3()
+```
+
+:::{#fig-global-matrix layout-ncol=2}
+
+```{python}
+#| echo: false
+#| fig-cap: Bez warunków brzegowych.
+t.task4()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Z warunkami brzegowymi
+t.task5()
+```
+
+Postać macierzy globalnej.
+:::
+
+```{python}
+#| echo: false
+#| fig-cap: Rozwiązanie dla potencjału na gó©ze kapturka $V=100mV$
+t.task6()
+```
+
+:::{#fig-solution-dist layout-ncol=2}
+```{python}
+#| echo: false
+#| fig-cap: przekrój dla y położonego o $a$ oraz $2a$ od dolnej elektrody. 
+d = t.task7()
+```
+
+```{python}
+#| fig-cap: przekrój wzdłóż osi OY w środku oraz w odpowiednich odległosciach od środka.
+#| echo: false
+t.task7b(d=d)
+```
+
+Przekroje
+:::
+
+# Rozwiązanie równania Schrödingera
+
+:::{#fig-sc-matrices layout-ncol=3}
+```{python}
+#| echo: false
+#| fig-cap: Macierz przekrywania
+#| warning: false
+t.task8()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Macierz energiii kinetycznej
+t.task8b()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Macierz energii potencjalnej
+#| warning: false
+t.task8c()
+```
+
+Macierze lokalne
+:::
+
+:::{#fig-sch-glob layout-ncol=2}
+```{python}
+#| fig-cap: Macierz S
+#| echo: false
+d = t.task9()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Macierz H
+t.task9b(H=d)
+```
+
+Macierze globalne
+:::
+
+:::{#fig-sch-glob layout-ncol=2}
+```{python}
+#| fig-cap: Macierz S
+#| echo: false
+d = t.task10()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Macierz H
+t.task10b(H=d)
+```
+
+Macierze globalne z nałożonymi warunkami brzegowymi.
+:::
+
+```{python}
+#| echo: false
+#| fig-cap: Rozwiązanie dla potencjału 100 meV
+t.task11()
+```
+
+```{python}
+#| echo: false
+#| fig-cap: Rozwiązanie równania.
+t.task12()
+```
+
+
